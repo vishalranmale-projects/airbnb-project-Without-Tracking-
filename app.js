@@ -13,6 +13,7 @@ const listingRoutes  =require("./routes/listingsRoutes.js");
 const reviesRoutes = require("./routes/reviewsRoutes.js");
 const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
+const mongoStore = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const passportLocalStartegy = require("passport-local");
@@ -20,21 +21,24 @@ const user = require("./models/user.js");
 const {signupform,signup,signinform,signin,logout}  = require("./controllers/usercontroller.js");
 const userRoutes = require("./routes/userRoutes.js");
 const multer = require("multer");
-const mongoStore = require("connect-mongo");
 const dbURL=process.env.ATLAS_DB_URL;
 mongoose.connect(dbURL,
 ).then(()=>{
     console.log("Connection Established To An Wonderlust Database");
 });
-const store =  mongoStore.create({
+
+const store = mongoStore.create({
     mongoUrl:dbURL,
     crypto:{
         secret:process.env.SECRET
     },
     touchAfter:24*3600
 })
+store.on("error",(err)=>{
+    console.log(err);
+})
 const sessionOptions = {
-    // store,
+// store:store,
     secret:process.env.SECRET,
     resave:false,
     saveUninitialized:true,
